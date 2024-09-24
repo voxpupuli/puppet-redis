@@ -66,7 +66,8 @@
 #   Adjust mode for directory containing log files.
 # @param log_file
 #   Specify file where to write log entries. Relative paths will be prepended
-#   with log_dir but absolute paths are also accepted.
+#   with log_dir but absolute paths are also accepted. Boolean false means only
+#   log to systemd-journald.
 # @param log_level
 #   Specify the server verbosity level.
 # @param managed_by_cluster_manager
@@ -427,7 +428,7 @@ define redis::instance (
   Optional[Redis::OOMScoreAdjust] $service_oom_score_adjust      = $redis::service_oom_score_adjust,
   Boolean $manage_service_file                                   = true,
   Boolean $manage_selinux_port                                   = $redis::manage_selinux_port,
-  String $log_file                                               = "${redis::provider}-server-${name}.log",
+  Variant[Boolean[false], String[1]] $log_file                   = "${redis::provider}-server-${name}.log",
   Stdlib::Absolutepath $pid_file                                 = $redis::service_provider ? {
     'freebsd' => "/var/run/${redis::provider}/${regsubst($service_name, "^${redis::provider}-", '')}.pid",
     default   => "/var/run/${service_name}/${redis::provider}.pid",
@@ -581,6 +582,7 @@ define redis::instance (
 
   $_real_log_file = $log_file ? {
     Stdlib::Absolutepath => $log_file,
+    Boolean              => false,
     default              => "${log_dir}/${log_file}",
   }
 
