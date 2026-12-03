@@ -1603,6 +1603,7 @@ The following parameters are available in the `redis::sentinel` class:
 Data type: `Optional[Variant[String[1], Sensitive[String[1]]]]`
 
 The password to use to authenticate with the master and slaves.
+A Sensitive value keeps the rendered config file Sensitive.
 
 Default value: `undef`
 
@@ -1727,9 +1728,10 @@ Default value: `6379`
 
 ##### <a name="-redis--sentinel--requirepass"></a>`requirepass`
 
-Data type: `Optional[String[1]]`
+Data type: `Optional[Variant[String[1], Sensitive[String[1]]]]`
 
 Specify the password to require client authentication via the AUTH command, however this feature is only available starting with Redis 5.0.1.
+A Sensitive value keeps the rendered config file Sensitive.
 
 Default value: `undef`
 
@@ -1903,6 +1905,7 @@ Default value: `undef`
 Data type: `Optional[Variant[String[1], Sensitive[String[1]], Deferred]]`
 
 Passphrase to encrypt the private key file.
+A Sensitive value keeps the rendered config file Sensitive.
 
 Default value: `undef`
 
@@ -1969,6 +1972,7 @@ Data type: `Optional[Variant[String[1], Sensitive[String[1]]]]`
 
 The password that Sentinels use to authenticate with each other.
 This is needed for Redis 7 with ACLs enabled.
+A Sensitive value keeps the rendered config file Sensitive.
 
 Default value: `undef`
 

@@ -16,7 +16,7 @@ protected-mode <%= $redis::sentinel::protected_mode ? { true => 'yes', false => 
 sentinel sentinel-user <%= $redis::sentinel::sentinel_auth_user %>
 <%- } -%>
 <% if $redis::sentinel::sentinel_auth_pass { -%>
-sentinel sentinel-pass <%= $redis::sentinel::sentinel_auth_pass.unwrap %>
+sentinel sentinel-pass <%= $redis::sentinel::sentinel_auth_pass %>
 
 <%- } -%>
 <% if $redis::sentinel::sentinel_announce_hostnames { -%>
@@ -36,7 +36,7 @@ sentinel down-after-milliseconds <%= $redis::sentinel::master_name %> <%= $redis
 sentinel parallel-syncs <%= $redis::sentinel::master_name %> <%= $redis::sentinel::parallel_sync %>
 sentinel failover-timeout <%= $redis::sentinel::master_name %> <%= $redis::sentinel::failover_timeout %>
 <% if $redis::sentinel::auth_pass { -%>
-sentinel auth-pass <%= $redis::sentinel::master_name %> <%= $redis::sentinel::auth_pass.unwrap %>
+sentinel auth-pass <%= $redis::sentinel::master_name %> <%= $redis::sentinel::auth_pass %>
 <%- } -%>
 <% if $redis::sentinel::notification_script { -%>
 sentinel notification-script <%= $redis::sentinel::master_name %> <%= $redis::sentinel::notification_script %>
@@ -52,7 +52,7 @@ requirepass <%= $redis::sentinel::requirepass %>
 tls-cert-file <%= $redis::sentinel::tls_cert_file %>
 tls-key-file <%= $redis::sentinel::tls_key_file %>
 <% if $redis::sentinel::tls_key_file_pass { -%>
-tls-key-file-pass <%= $redis::sentinel::tls_key_file_pass.unwrap %>
+tls-key-file-pass <%= $redis::sentinel::tls_key_file_pass %>
 <%- } -%>
 <% if $redis::sentinel::tls_ca_cert_file { -%>
 tls-ca-cert-file <%= $redis::sentinel::tls_ca_cert_file %>

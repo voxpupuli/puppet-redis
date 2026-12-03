@@ -207,6 +207,25 @@ describe 'redis::sentinel' do
         it { is_expected.to contain_package(sentinel_package_name).with_ensure('latest') }
       end
 
+      describe 'with Sensitive passwords' do
+        let(:params) do
+          {
+            auth_pass: sensitive('password'),
+            requirepass: sensitive('secret'),
+            sentinel_auth_pass: sensitive('4321'),
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file(config_file_orig)
+            .with_content(sensitive(%r{^sentinel auth-pass mymaster password$}))
+            .with_content(sensitive(%r{^requirepass secret$}))
+            .with_content(sensitive(%r{^sentinel sentinel-pass 4321$}))
+        end
+      end
+
       describe 'with array sentinel bind' do
         let(:params) do
           {

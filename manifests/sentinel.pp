@@ -2,6 +2,7 @@
 #
 # @param auth_pass
 #   The password to use to authenticate with the master and slaves.
+#   A Sensitive value keeps the rendered config file Sensitive.
 #
 # @param config_file
 #   The location and name of the sentinel config file.
@@ -54,6 +55,7 @@
 #
 # @param requirepass
 #   Specify the password to require client authentication via the AUTH command, however this feature is only available starting with Redis 5.0.1.
+#   A Sensitive value keeps the rendered config file Sensitive.
 #
 # @param protected_mode
 #   Whether protected mode is enabled or not. Only applicable when no bind is set.
@@ -122,6 +124,7 @@
 #
 # @param tls_key_file_pass
 #   Passphrase to encrypt the private key file.
+#   A Sensitive value keeps the rendered config file Sensitive.
 #
 # @param tls_ca_cert_file
 #   Specify which X.509 CA certificate(s) bundle file to use.
@@ -148,6 +151,7 @@
 # @param sentinel_auth_pass
 #   The password that Sentinels use to authenticate with each other.
 #   This is needed for Redis 7 with ACLs enabled.
+#   A Sensitive value keeps the rendered config file Sensitive.
 #
 # @param sentinel_auth_user
 #   The username that Sentinels use to authenticate with each other.
@@ -195,7 +199,7 @@ class redis::sentinel (
   String[1] $master_name  = 'mymaster',
   Stdlib::Host $redis_host = '127.0.0.1',
   Stdlib::Port $redis_port = 6379,
-  Optional[String[1]] $requirepass = undef,
+  Optional[Variant[String[1], Sensitive[String[1]]]] $requirepass = undef,
   String[1] $package_ensure = 'installed',
   Integer[0] $parallel_sync = 1,
   Integer[1] $quorum = 2,
