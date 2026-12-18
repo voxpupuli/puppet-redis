@@ -146,9 +146,8 @@ The following parameters are available in the `redis` class:
 * [`apt_location`](#-redis--apt_location)
 * [`apt_repos`](#-redis--apt_repos)
 * [`apt_release`](#-redis--apt_release)
-* [`apt_key_id`](#-redis--apt_key_id)
-* [`apt_key_server`](#-redis--apt_key_server)
-* [`apt_key_options`](#-redis--apt_key_options)
+* [`apt_key_source`](#-redis--apt_key_source)
+* [`apt_keyring`](#-redis--apt_keyring)
 * [`rdbcompression`](#-redis--rdbcompression)
 * [`rename_commands`](#-redis--rename_commands)
 * [`repl_announce_ip`](#-redis--repl_announce_ip)
@@ -732,29 +731,21 @@ Specify the os codename.
 
 Default value: `undef`
 
-##### <a name="-redis--apt_key_id"></a>`apt_key_id`
+##### <a name="-redis--apt_key_source"></a>`apt_key_source`
 
-Data type: `String[1]`
+Data type: `Stdlib::Filesource`
 
-Specify the PGP key id to use for apt.
+URL of the PGP keyring for the Redis APT repository.
 
-Default value: `'54318FA4052D1E61A6B6F7BB5F4349D6BF53AA0C'`
+Default value: `'https://packages.redis.io/keys/deb'`
 
-##### <a name="-redis--apt_key_server"></a>`apt_key_server`
+##### <a name="-redis--apt_keyring"></a>`apt_keyring`
 
-Data type: `String[1]`
+Data type: `Stdlib::AbsolutePath`
 
-Specify the PGP key server to use for apt.
+Absolute path of the PGP keyring for the Redis APT repository.
 
-Default value: `'hkp://keyserver.ubuntu.com/'`
-
-##### <a name="-redis--apt_key_options"></a>`apt_key_options`
-
-Data type: `Optional[String]`
-
-Passes additional options to `apt-key adv --keyserver-options`.
-
-Default value: `undef`
+Default value: `'/etc/apt/keyrings/redis-archive-keyring.asc'`
 
 ##### <a name="-redis--rdbcompression"></a>`rdbcompression`
 

@@ -14,9 +14,9 @@ class redis::preinstall {
         release  => $redis::apt_release,
         repos    => $redis::apt_repos,
         key      => {
-          id          => $redis::apt_key_id,
-          server      => $redis::apt_key_server,
-          key_options => $redis::apt_key_options,
+          name   => basename($redis::apt_keyring),
+          dir    => dirname($redis::apt_keyring),
+          source => $redis::apt_key_source,
         },
       }
     }

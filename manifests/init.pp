@@ -144,12 +144,10 @@
 #  Specify the repository to use for apt. Defaults to 'main'.
 # @param apt_release
 #   Specify the os codename.
-# @param apt_key_id
-#   Specify the PGP key id to use for apt.
-# @param apt_key_server
-#   Specify the PGP key server to use for apt.
-# @param apt_key_options
-#   Passes additional options to `apt-key adv --keyserver-options`.
+# @param apt_key_source
+#   URL of the PGP keyring for the Redis APT repository.
+# @param apt_keyring
+#   Absolute path of the PGP keyring for the Redis APT repository.
 # @param rdbcompression
 #   Enable/disable compression of string objects using LZF when dumping.
 # @param rename_commands
@@ -428,9 +426,8 @@ class redis (
   Stdlib::HTTPSUrl $apt_location                                 = 'https://packages.redis.io/deb/',
   String[1] $apt_repos                                           = 'main',
   Optional[String] $apt_release                                  = undef,
-  String[1] $apt_key_id                                          = '54318FA4052D1E61A6B6F7BB5F4349D6BF53AA0C',
-  String[1] $apt_key_server                                      = 'hkp://keyserver.ubuntu.com/',
-  Optional[String] $apt_key_options                              = undef,
+  Stdlib::Filesource $apt_key_source                             = 'https://packages.redis.io/keys/deb',
+  Stdlib::AbsolutePath $apt_keyring                              = '/etc/apt/keyrings/redis-archive-keyring.asc',
   Boolean $rdbcompression                                        = true,
   Hash[String,String] $rename_commands                           = {},
   Optional[Stdlib::Host] $repl_announce_ip                       = undef,
