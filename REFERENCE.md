@@ -1566,6 +1566,7 @@ The following parameters are available in the `redis::sentinel` class:
 * [`sentinel_announce_ip`](#-redis--sentinel--sentinel_announce_ip)
 * [`sentinel_announce_port`](#-redis--sentinel--sentinel_announce_port)
 * [`sentinel_bind`](#-redis--sentinel--sentinel_bind)
+* [`sentinel_id`](#-redis--sentinel--sentinel_id)
 * [`sentinel_port`](#-redis--sentinel--sentinel_port)
 * [`sentinel_resolve_hostnames`](#-redis--sentinel--sentinel_resolve_hostnames)
 * [`sentinel_tls_port`](#-redis--sentinel--sentinel_tls_port)
@@ -1808,6 +1809,15 @@ Data type: `Optional[Variant[Undef, Stdlib::IP::Address, Array[Stdlib::IP::Addre
 
 Allow optional sentinel server ip binding.  Can help overcome
 issues arising from protect-mode added Redis 3.2
+
+Default value: `undef`
+
+##### <a name="-redis--sentinel--sentinel_id"></a>`sentinel_id`
+
+Data type: `Optional[String[40, 40]]`
+
+Set the ID of this Sentinel with `sentinel myid`. The value must have
+exactly 40 characters.
 
 Default value: `undef`
 
