@@ -122,6 +122,38 @@ describe 'redis::sentinel' do
         }
       end
 
+      describe 'without sentinel_id' do
+        it {
+          is_expected.to contain_file(config_file_orig)
+            .without_content(%r{^sentinel myid })
+        }
+      end
+
+      describe 'with sentinel_id' do
+        let(:params) do
+          {
+            sentinel_id: 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789abcd',
+          }
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it {
+          is_expected.to contain_file(config_file_orig)
+            .with_content(%r{^sentinel myid aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789abcd$})
+        }
+      end
+
+      describe 'with sentinel_id that has the wrong length' do
+        let(:params) do
+          {
+            sentinel_id: 'tooshort',
+          }
+        end
+
+        it { is_expected.to compile.and_raise_error(%r{sentinel_id}) }
+      end
+
       describe 'with custom parameters' do
         let(:pre_condition) do
           <<-PUPPET
