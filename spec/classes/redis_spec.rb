@@ -499,18 +499,38 @@ describe 'redis' do
           let(:params) { super().merge(redis_apt_repo: true) }
 
           if facts['os']['family'] == 'Debian'
+            it { is_expected.to contain_apt__setting('list-redis').with_ensure('absent') }
+
             it do
-              is_expected.to contain_apt__source('redis').with_key(
-                'name'   => 'redis-archive-keyring.asc',
-                'dir'    => '/etc/apt/keyrings',
-                'source' => 'https://packages.redis.io/keys/deb',
-              )
+              is_expected.to contain_file('/etc/apt/keyrings/redis-archive-keyring.asc')
+                .with_source('https://packages.redis.io/keys/deb')
+                .that_comes_before('Apt::Source[redis]')
             end
 
             it do
-              is_expected.to contain_apt__keyring('redis-archive-keyring.asc')
-                .with_source('https://packages.redis.io/keys/deb')
-                .that_comes_before('Apt::Setting[list-redis]')
+              is_expected.to contain_apt__source('redis')
+                .with_source_format('sources')
+                .with_keyring('/etc/apt/keyrings/redis-archive-keyring.asc')
+            end
+
+            it do
+              is_expected.to contain_apt__setting('sources-redis').with_content(
+                %r{\A# This file is managed by Puppet\. DO NOT EDIT\.\n# redis\nEnabled: yes\nTypes: deb\nURIs: https://packages\.redis\.io/deb/\nSuites: .+\nComponents: main\nSigned-By: /etc/apt/keyrings/redis-archive-keyring\.asc\n},
+              )
+            end
+
+            describe 'with a custom keyring name' do
+              let(:params) { super().merge(apt_keyring_name: 'custom.asc') }
+
+              it { is_expected.to contain_file('/etc/apt/keyrings/custom.asc').with_source('https://packages.redis.io/keys/deb') }
+              it { is_expected.to contain_apt__source('redis').with_keyring('/etc/apt/keyrings/custom.asc') }
+            end
+
+            describe 'with a custom keyring directory' do
+              let(:params) { super().merge(apt_keyring_dir: '/usr/share/keyrings') }
+
+              it { is_expected.to contain_file('/usr/share/keyrings/redis-archive-keyring.asc').with_source('https://packages.redis.io/keys/deb') }
+              it { is_expected.to contain_apt__source('redis').with_keyring('/usr/share/keyrings/redis-archive-keyring.asc') }
             end
           else
             it { is_expected.not_to contain_apt__source('redis') }

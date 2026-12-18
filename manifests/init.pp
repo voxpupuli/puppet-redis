@@ -146,8 +146,10 @@
 #   Specify the os codename.
 # @param apt_key_source
 #   URL of the PGP keyring for the Redis APT repository.
-# @param apt_keyring
-#   Absolute path of the PGP keyring for the Redis APT repository.
+# @param apt_keyring_dir
+#   Directory of the PGP keyring for the Redis APT repository. Must exist.
+# @param apt_keyring_name
+#   Name of the PGP keyring file for the Redis APT repository.
 # @param rdbcompression
 #   Enable/disable compression of string objects using LZF when dumping.
 # @param rename_commands
@@ -427,7 +429,8 @@ class redis (
   String[1] $apt_repos                                           = 'main',
   Optional[String] $apt_release                                  = undef,
   Stdlib::Filesource $apt_key_source                             = 'https://packages.redis.io/keys/deb',
-  Stdlib::AbsolutePath $apt_keyring                              = '/etc/apt/keyrings/redis-archive-keyring.asc',
+  Stdlib::AbsolutePath $apt_keyring_dir                          = '/etc/apt/keyrings',
+  String[1] $apt_keyring_name                                    = 'redis-archive-keyring.asc',
   Boolean $rdbcompression                                        = true,
   Hash[String,String] $rename_commands                           = {},
   Optional[Stdlib::Host] $repl_announce_ip                       = undef,
