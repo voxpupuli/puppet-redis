@@ -9,15 +9,32 @@ class redis::preinstall {
     } elsif $facts['os']['family'] == 'Debian' and $redis::redis_apt_repo {
       include 'apt'
 
+      $_apt_release = $redis::apt_release ? {
+        undef   => undef,
+        default => [$redis::apt_release],
+      }
+
+      apt::setting { 'list-redis':
+        ensure        => 'absent',
+        notify_update => false,
+      }
+
+      file { "${redis::apt_keyring_dir}/${redis::apt_keyring_name}":
+        ensure  => file,
+        owner   => 'root',
+        group   => 'root',
+        mode    => '0644',
+        source  => $redis::apt_key_source,
+        require => File['keyrings'],
+        before  => Apt::Source['redis'],
+      }
+
       apt::source { 'redis':
-        location => $redis::apt_location,
-        release  => $redis::apt_release,
-        repos    => $redis::apt_repos,
-        key      => {
-          name   => basename($redis::apt_keyring),
-          dir    => dirname($redis::apt_keyring),
-          source => $redis::apt_key_source,
-        },
+        source_format => 'sources',
+        location      => [$redis::apt_location],
+        release       => $_apt_release,
+        repos         => [$redis::apt_repos],
+        keyring       => "${redis::apt_keyring_dir}/${redis::apt_keyring_name}",
       }
     }
   }

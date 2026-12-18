@@ -147,7 +147,8 @@ The following parameters are available in the `redis` class:
 * [`apt_repos`](#-redis--apt_repos)
 * [`apt_release`](#-redis--apt_release)
 * [`apt_key_source`](#-redis--apt_key_source)
-* [`apt_keyring`](#-redis--apt_keyring)
+* [`apt_keyring_dir`](#-redis--apt_keyring_dir)
+* [`apt_keyring_name`](#-redis--apt_keyring_name)
 * [`rdbcompression`](#-redis--rdbcompression)
 * [`rename_commands`](#-redis--rename_commands)
 * [`repl_announce_ip`](#-redis--repl_announce_ip)
@@ -739,13 +740,21 @@ URL of the PGP keyring for the Redis APT repository.
 
 Default value: `'https://packages.redis.io/keys/deb'`
 
-##### <a name="-redis--apt_keyring"></a>`apt_keyring`
+##### <a name="-redis--apt_keyring_dir"></a>`apt_keyring_dir`
 
 Data type: `Stdlib::AbsolutePath`
 
-Absolute path of the PGP keyring for the Redis APT repository.
+Directory of the PGP keyring for the Redis APT repository. Must exist.
 
-Default value: `'/etc/apt/keyrings/redis-archive-keyring.asc'`
+Default value: `'/etc/apt/keyrings'`
+
+##### <a name="-redis--apt_keyring_name"></a>`apt_keyring_name`
+
+Data type: `String[1]`
+
+Name of the PGP keyring file for the Redis APT repository.
+
+Default value: `'redis-archive-keyring.asc'`
 
 ##### <a name="-redis--rdbcompression"></a>`rdbcompression`
 
