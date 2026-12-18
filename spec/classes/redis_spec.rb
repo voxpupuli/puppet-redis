@@ -494,6 +494,28 @@ describe 'redis' do
             it { is_expected.not_to contain_apt__ppa('ppa:rwky/redis') }
           end
         end
+
+        describe 'with redis apt repo' do
+          let(:params) { super().merge(redis_apt_repo: true) }
+
+          if facts['os']['family'] == 'Debian'
+            it do
+              is_expected.to contain_apt__source('redis').with_key(
+                'name'   => 'redis-archive-keyring.asc',
+                'dir'    => '/etc/apt/keyrings',
+                'source' => 'https://packages.redis.io/keys/deb',
+              )
+            end
+
+            it do
+              is_expected.to contain_apt__keyring('redis-archive-keyring.asc')
+                .with_source('https://packages.redis.io/keys/deb')
+                .that_comes_before('Apt::Setting[list-redis]')
+            end
+          else
+            it { is_expected.not_to contain_apt__source('redis') }
+          end
+        end
       end
 
       describe 'with parameter unixsocket' do
