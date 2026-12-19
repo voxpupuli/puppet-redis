@@ -5,6 +5,7 @@
   Stdlib::Absolutepath                               $bin_path,
   Stdlib::Absolutepath                               $redis_file_name,
   Stdlib::Port                                       $port,
+  Array[String[1], 1]                                $runtime_directories,
   String[1]                                          $instance_title,
   String[1]                                          $service_name,
   String[1]                                          $service_user,
@@ -19,7 +20,7 @@ After=network-online.target
 Wants=network-online.target
 
 [Service]
-RuntimeDirectory=<%= $service_name %>
+RuntimeDirectory=<%= $runtime_directories.join(' ') %>
 RuntimeDirectoryMode=2755
 Type=notify
 ExecStart=<%= $bin_path %>/<%= $provider %>-server <%= $redis_file_name %> --supervised systemd --daemonize no

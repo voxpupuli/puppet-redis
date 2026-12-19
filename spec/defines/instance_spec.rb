@@ -191,9 +191,19 @@ describe 'redis::instance' do
           it do
             is_expected.to contain_file("/etc/systemd/system/#{redis}-server-app2.service")
               .with_content(%r{ExecStart=/usr/bin/#{redis}-server #{config_file}})
+              .with_content(%r{^RuntimeDirectory=#{redis}-server-app2$})
           end
 
           it { is_expected.to contain_service("#{redis}-server-app2.service").with_ensure(true).with_enable(true) }
+
+          context 'with unixsocket outside the default runtime directory' do
+            let(:params) { { unixsocket: "/run/#{redis}/app2.sock" } }
+
+            it do
+              is_expected.to contain_file("/etc/systemd/system/#{redis}-server-app2.service")
+                .with_content(%r{^RuntimeDirectory=#{redis}-server-app2 #{redis}$})
+            end
+          end
         end
       end
 

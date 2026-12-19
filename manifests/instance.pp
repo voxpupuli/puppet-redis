@@ -512,6 +512,12 @@ define redis::instance (
       }
     }
   } elsif $manage_service_file {
+    $_runtime_paths = [$pid_file, $unixsocket].filter |$path| { $path =~ /^\/(var\/)?run\/.+\// }
+    $_runtime_directories = $_runtime_paths.empty ? {
+      true    => [$service_name],
+      default => $_runtime_paths.map |$path| { regsubst(dirname($path), '^/(var/)?run/', '') }.unique,
+    }
+
     if $title != 'default' {
       $real_service_ensure = $service_ensure == 'running'
       $real_service_enable = $service_enable
@@ -536,6 +542,7 @@ define redis::instance (
           port                     => $port,
           redis_file_name          => $redis_file_name,
           service_name             => $service_name,
+          runtime_directories      => $_runtime_directories,
           service_user             => $service_user,
           service_timeout_start    => $service_timeout_start,
           service_timeout_stop     => $service_timeout_stop,
