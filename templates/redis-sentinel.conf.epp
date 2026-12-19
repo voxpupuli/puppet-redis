@@ -34,19 +34,21 @@ sentinel myid <%= $redis::sentinel::sentinel_id %>
 <% if $redis::sentinel::sentinel_resolve_hostnames { -%>
 sentinel resolve-hostnames <%= $redis::sentinel::sentinel_resolve_hostnames %>
 <%- } -%>
-sentinel monitor <%= $redis::sentinel::master_name %> <%= $redis::sentinel::redis_host %> <%= $redis::sentinel::redis_port %> <%= $redis::sentinel::quorum %>
-sentinel down-after-milliseconds <%= $redis::sentinel::master_name %> <%= $redis::sentinel::down_after %>
-sentinel parallel-syncs <%= $redis::sentinel::master_name %> <%= $redis::sentinel::parallel_sync %>
-sentinel failover-timeout <%= $redis::sentinel::master_name %> <%= $redis::sentinel::failover_timeout %>
-<% if $redis::sentinel::auth_pass { -%>
-sentinel auth-pass <%= $redis::sentinel::master_name %> <%= $redis::sentinel::auth_pass %>
+<% $redis::sentinel::sentinel_masters.each |$name, $master| { -%>
+sentinel monitor <%= $name %> <%= $master['redis_host'] %> <%= $master['redis_port'] %> <%= $master['quorum'] %>
+sentinel down-after-milliseconds <%= $name %> <%= $master['down_after'] %>
+sentinel parallel-syncs <%= $name %> <%= $master['parallel_sync'] %>
+sentinel failover-timeout <%= $name %> <%= $master['failover_timeout'] %>
+<% if $master['auth_pass'] { -%>
+sentinel auth-pass <%= $name %> <%= $master['auth_pass'] %>
 <%- } -%>
-<% if $redis::sentinel::notification_script { -%>
-sentinel notification-script <%= $redis::sentinel::master_name %> <%= $redis::sentinel::notification_script %>
+<% if $master['notification_script'] { -%>
+sentinel notification-script <%= $name %> <%= $master['notification_script'] %>
 <%- } -%>
-<% if $redis::sentinel::client_reconfig_script { -%>
-sentinel client-reconfig-script <%= $redis::sentinel::master_name %> <%= $redis::sentinel::client_reconfig_script %>
+<% if $master['client_reconfig_script'] { -%>
+sentinel client-reconfig-script <%= $name %> <%= $master['client_reconfig_script'] %>
 <%- } -%>
+<% } -%>
 <% if $redis::sentinel::requirepass { -%>
 requirepass <%= $redis::sentinel::requirepass %>
 <%- } -%>
