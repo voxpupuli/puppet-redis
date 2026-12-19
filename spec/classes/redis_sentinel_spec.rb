@@ -274,6 +274,53 @@ describe 'redis::sentinel' do
         end
       end
 
+      describe 'with multiple masters' do
+        let(:params) do
+          {
+            auth_pass: 'password',
+            quorum: 3,
+            masters: {
+              'cache' => { 'redis_host' => '10.0.0.1' },
+              'session' => {
+                'redis_host' => '10.0.0.2',
+                'redis_port' => 6380,
+                'quorum' => 2,
+                'down_after' => 5000,
+                'parallel_sync' => 2,
+                'failover_timeout' => 60_000,
+                'auth_pass' => sensitive('secret'),
+                'notification_script' => '/path/to/notify.sh',
+                'client_reconfig_script' => '/path/to/reconfig.sh',
+              },
+            },
+          }
+        end
+
+        let(:expected_content) do
+          <<~CONFIG
+            sentinel monitor cache 10.0.0.1 6379 3
+            sentinel down-after-milliseconds cache 30000
+            sentinel parallel-syncs cache 1
+            sentinel failover-timeout cache 180000
+            sentinel auth-pass cache password
+            sentinel monitor session 10.0.0.2 6380 2
+            sentinel down-after-milliseconds session 5000
+            sentinel parallel-syncs session 2
+            sentinel failover-timeout session 60000
+            sentinel auth-pass session secret
+            sentinel notification-script session /path/to/notify.sh
+            sentinel client-reconfig-script session /path/to/reconfig.sh
+          CONFIG
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        it do
+          is_expected.to contain_file(config_file_orig)
+            .with_content(sensitive(%r{^#{Regexp.escape(expected_content)}}))
+        end
+      end
+
       describe 'with array sentinel bind' do
         let(:params) do
           {

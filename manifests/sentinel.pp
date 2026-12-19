@@ -47,6 +47,11 @@
 #   Specify the name of the master redis server.
 #   The valid charset is A-z 0-9 and the three characters ".-_".
 #
+# @param masters
+#   Masters to monitor, keyed by master name. Settings that are not given
+#   default to the matching parameters of this class. When empty, the master
+#   given by `master_name`, `redis_host` and `redis_port` is monitored.
+#
 # @param redis_host
 #   Specify the bound host of the master redis server.
 #
@@ -180,6 +185,14 @@
 #     log_file   => '/var/log/redis/sentinel.log',
 #   }
 #
+# @example Monitoring multiple masters
+#   class {'redis::sentinel':
+#     masters => {
+#       'cache'   => { 'redis_host' => '10.0.0.1' },
+#       'session' => { 'redis_host' => '10.0.0.2', 'redis_port' => 6380, 'quorum' => 3 },
+#     },
+#   }
+#
 class redis::sentinel (
   Stdlib::Absolutepath $config_file,
   Stdlib::Absolutepath $config_file_orig,
@@ -201,6 +214,7 @@ class redis::sentinel (
   Integer[1] $failover_timeout = 180000,
   Redis::LogLevel $log_level = 'notice',
   String[1] $master_name  = 'mymaster',
+  Hash[String[1], Redis::SentinelMaster] $masters = {},
   Stdlib::Host $redis_host = '127.0.0.1',
   Stdlib::Port $redis_port = 6379,
   Optional[Variant[String[1], Sensitive[String[1]]]] $requirepass = undef,
@@ -235,6 +249,22 @@ class redis::sentinel (
     $auth_pass.unwrap
   } else {
     $auth_pass
+  }
+
+  $master_defaults = {
+    'redis_port'             => $redis_port,
+    'quorum'                 => $quorum,
+    'down_after'             => $down_after,
+    'parallel_sync'          => $parallel_sync,
+    'failover_timeout'       => $failover_timeout,
+    'auth_pass'              => $auth_pass,
+    'notification_script'    => $notification_script,
+    'client_reconfig_script' => $client_reconfig_script,
+  }
+
+  $sentinel_masters = $masters.empty ? {
+    true    => { $master_name => $master_defaults + { 'redis_host' => $redis_host } },
+    default => Hash($masters.map |$name, $settings| { [$name, $master_defaults + $settings] }),
   }
 
   if $manage_redis {

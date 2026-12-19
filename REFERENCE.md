@@ -36,6 +36,7 @@ repositories.
 * [`Redis::MemoryPolicy`](#Redis--MemoryPolicy): Specify the server maxmemory_policy.
 * [`Redis::OOMScoreAdjust`](#Redis--OOMScoreAdjust): Specify the OOMScoreAdjust range
 * [`Redis::RedisUrl`](#Redis--RedisUrl): validate URL matches redis protocol
+* [`Redis::SentinelMaster`](#Redis--SentinelMaster): Settings of a master monitored by Redis Sentinel
 
 ### Tasks
 
@@ -1574,6 +1575,17 @@ class {'redis::sentinel':
 }
 ```
 
+##### Monitoring multiple masters
+
+```puppet
+class {'redis::sentinel':
+  masters => {
+    'cache'   => { 'redis_host' => '10.0.0.1' },
+    'session' => { 'redis_host' => '10.0.0.2', 'redis_port' => 6380, 'quorum' => 3 },
+  },
+}
+```
+
 #### Parameters
 
 The following parameters are available in the `redis::sentinel` class:
@@ -1591,6 +1603,7 @@ The following parameters are available in the `redis::sentinel` class:
 * [`log_file`](#-redis--sentinel--log_file)
 * [`log_level`](#-redis--sentinel--log_level)
 * [`master_name`](#-redis--sentinel--master_name)
+* [`masters`](#-redis--sentinel--masters)
 * [`redis_host`](#-redis--sentinel--redis_host)
 * [`redis_port`](#-redis--sentinel--redis_port)
 * [`requirepass`](#-redis--sentinel--requirepass)
@@ -1739,6 +1752,16 @@ Specify the name of the master redis server.
 The valid charset is A-z 0-9 and the three characters ".-_".
 
 Default value: `'mymaster'`
+
+##### <a name="-redis--sentinel--masters"></a>`masters`
+
+Data type: `Hash[String[1], Redis::SentinelMaster]`
+
+Masters to monitor, keyed by master name. Settings that are not given
+default to the matching parameters of this class. When empty, the master
+given by `master_name`, `redis_host` and `redis_port` is monitored.
+
+Default value: `{}`
 
 ##### <a name="-redis--sentinel--redis_host"></a>`redis_host`
 
@@ -3341,6 +3364,27 @@ Alias of `Integer[-1000, 1000]`
 validate URL matches redis protocol
 
 Alias of `Pattern[/(^rediss?:\/\/)/]`
+
+### <a name="Redis--SentinelMaster"></a>`Redis::SentinelMaster`
+
+Settings that are not given default to the matching `redis::sentinel`
+parameters.
+
+Alias of
+
+```puppet
+Struct[{
+    redis_host                       => Stdlib::Host,
+    Optional[redis_port]             => Stdlib::Port,
+    Optional[quorum]                 => Integer[1],
+    Optional[down_after]             => Integer[1],
+    Optional[parallel_sync]          => Integer[0],
+    Optional[failover_timeout]       => Integer[1],
+    Optional[auth_pass]              => Variant[String[1], Sensitive[String[1]]],
+    Optional[notification_script]    => Stdlib::Absolutepath,
+    Optional[client_reconfig_script] => Stdlib::Absolutepath,
+}]
+```
 
 ## Tasks
 
