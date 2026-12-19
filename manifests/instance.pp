@@ -540,31 +540,33 @@ define redis::instance (
       $real_service_enable = undef
     }
 
-    systemd::unit_file { "${service_name}.service":
-      ensure  => 'present',
-      active  => $real_service_ensure,
-      enable  => $real_service_enable,
-      owner   => 'root',
-      group   => 'root',
-      mode    => '0644',
-      content => epp(
-        'redis/service_templates/redis.service.epp',
-        {
-          provider                 => $redis::provider,
-          bin_path                 => $redis::bin_path,
-          instance_title           => $name,
-          port                     => $port,
-          redis_file_name          => $redis_file_name,
-          service_name             => $service_name,
-          runtime_directories      => $_runtime_directories,
-          service_user             => $service_user,
-          service_timeout_start    => $service_timeout_start,
-          service_timeout_stop     => $service_timeout_stop,
-          service_oom_score_adjust => $service_oom_score_adjust,
-          ulimit                   => $ulimit,
-          ulimit_managed           => $ulimit_managed,
-        }
-      ),
+    systemd::manage_unit { "${service_name}.service":
+      ensure        => 'present',
+      active        => $real_service_ensure,
+      enable        => $real_service_enable,
+      mode          => '0644',
+      unit_entry    => {
+        'Description' => "${capitalize($redis::provider)} Advanced key-value store for instance ${name}",
+        'After'       => ['network.target', 'network-online.target'],
+        'Wants'       => 'network-online.target',
+      },
+      service_entry => delete_undef_values({
+        'RuntimeDirectory'     => $_runtime_directories.join(' '),
+        'RuntimeDirectoryMode' => '2755',
+        'Type'                 => 'notify',
+        'ExecStart'            => "${redis::bin_path}/${redis::provider}-server ${redis_file_name} --supervised systemd --daemonize no",
+        'ExecStop'             => "${redis::bin_path}/${redis::provider}-cli -p ${port} shutdown",
+        'Restart'              => 'always',
+        'User'                 => $service_user,
+        'Group'                => $service_user,
+        'LimitNOFILE'          => if $ulimit_managed { $ulimit },
+        'TimeoutStartSec'      => $service_timeout_start,
+        'TimeoutStopSec'       => $service_timeout_stop,
+        'OOMScoreAdjust'       => $service_oom_score_adjust,
+      }),
+      install_entry => {
+        'WantedBy' => 'multi-user.target',
+      },
     }
   } else {
     if $ulimit_managed {
