@@ -752,6 +752,18 @@ describe 'redis' do
         it { is_expected.to contain_file(config_file_orig).that_notifies("Service[#{service_name}]") }
       end
 
+      describe 'with parameter enforce_config' do
+        let(:params) do
+          {
+            enforce_config: true,
+          }
+        end
+
+        it { is_expected.to contain_file(config_file).with_content(%r{^port 6379$}).that_notifies("Service[#{service_name}]") }
+        it { is_expected.not_to contain_file(config_file_orig) }
+        it { is_expected.not_to contain_exec("copy #{config_file_orig} to #{config_file}") }
+      end
+
       describe 'with parameter no_appendfsync_on_rewrite' do
         let(:params) do
           {

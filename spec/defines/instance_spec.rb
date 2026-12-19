@@ -124,6 +124,14 @@ describe 'redis::instance' do
             end
           end
 
+          context 'with enforce_config' do
+            let(:params) { { enforce_config: true } }
+
+            it { is_expected.to contain_file(config_file).with_content(%r{^bind 127.0.0.1}).that_notifies('Service[redis-server-app2]') }
+            it { is_expected.not_to contain_file("#{config_file}.puppet") }
+            it { is_expected.not_to contain_exec("copy #{config_file}.puppet to #{config_file}") }
+          end
+
           context 'with manage_service_file false' do
             let(:params) { { manage_service_file: false } }
 
@@ -203,6 +211,13 @@ describe 'redis::instance' do
               is_expected.to contain_file("/etc/systemd/system/#{redis}-server-app2.service")
                 .with_content(%r{^RuntimeDirectory=#{redis}-server-app2 #{redis}$})
             end
+          end
+
+          context 'with enforce_config' do
+            let(:params) { { enforce_config: true } }
+
+            it { is_expected.to contain_file(config_file).with_content(%r{^bind 127.0.0.1}).that_notifies("Service[#{redis}-server-app2.service]") }
+            it { is_expected.not_to contain_file("#{config_file}.puppet") }
           end
         end
       end

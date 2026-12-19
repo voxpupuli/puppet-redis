@@ -134,6 +134,7 @@ The following parameters are available in the `redis` class:
 * [`modules`](#-redis--modules)
 * [`no_appendfsync_on_rewrite`](#-redis--no_appendfsync_on_rewrite)
 * [`notify_keyspace_events`](#-redis--notify_keyspace_events)
+* [`enforce_config`](#-redis--enforce_config)
 * [`notify_service`](#-redis--notify_service)
 * [`output_buffer_limit_slave`](#-redis--output_buffer_limit_slave)
 * [`output_buffer_limit_pubsub`](#-redis--output_buffer_limit_pubsub)
@@ -630,6 +631,15 @@ Data type: `Optional[String[1]]`
 Which events to notify Pub/Sub clients about events happening
 
 Default value: `undef`
+
+##### <a name="-redis--enforce_config"></a>`enforce_config`
+
+Data type: `Boolean`
+
+Manage the configuration file directly, so Puppet reverts local changes.
+Not safe with Sentinel or `CONFIG REWRITE`; see the README.
+
+Default value: `false`
 
 ##### <a name="-redis--notify_service"></a>`notify_service`
 
@@ -2141,6 +2151,7 @@ The following parameters are available in the `redis::instance` defined type:
 * [`modules`](#-redis--instance--modules)
 * [`no_appendfsync_on_rewrite`](#-redis--instance--no_appendfsync_on_rewrite)
 * [`notify_keyspace_events`](#-redis--instance--notify_keyspace_events)
+* [`enforce_config`](#-redis--instance--enforce_config)
 * [`notify_service`](#-redis--instance--notify_service)
 * [`pid_file`](#-redis--instance--pid_file)
 * [`port`](#-redis--instance--port)
@@ -2574,6 +2585,14 @@ Data type: `Optional[String[1]]`
 Which events to notify Pub/Sub clients about events happening
 
 Default value: `$redis::notify_keyspace_events`
+
+##### <a name="-redis--instance--enforce_config"></a>`enforce_config`
+
+Data type: `Boolean`
+
+Manage the configuration file directly. See `redis::enforce_config`.
+
+Default value: `$redis::enforce_config`
 
 ##### <a name="-redis--instance--notify_service"></a>`notify_service`
 
