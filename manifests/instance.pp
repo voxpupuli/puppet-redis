@@ -96,6 +96,8 @@
 #   If you have latency problems turn this to 'true'. Otherwise leave it as
 # @param notify_keyspace_events
 #   Which events to notify Pub/Sub clients about events happening
+# @param enforce_config
+#   Manage the configuration file directly. See `redis::enforce_config`.
 # @param notify_service
 #   You may disable instance service reloads when config file changes
 # @param pid_file
@@ -356,6 +358,7 @@ define redis::instance (
   Boolean $no_appendfsync_on_rewrite                             = $redis::no_appendfsync_on_rewrite,
   Optional[String[1]] $notify_keyspace_events                    = $redis::notify_keyspace_events,
   Boolean $notify_service                                        = true,
+  Boolean $enforce_config                                        = $redis::enforce_config,
   Boolean $managed_by_cluster_manager                            = $redis::managed_by_cluster_manager,
   Stdlib::Port $port                                             = $redis::port,
   Boolean $protected_mode                                        = $redis::protected_mode,
@@ -447,11 +450,17 @@ define redis::instance (
   Hash[String[1],Variant[String[1], Integer]] $custom_options    = {},
 ) {
   if $title == 'default' {
-    $redis_file_name_orig = $config_file_orig
     $redis_file_name      = $config_file
+    $redis_file_name_orig = $enforce_config ? {
+      true    => $redis_file_name,
+      default => $config_file_orig,
+    }
   } else {
-    $redis_file_name_orig = sprintf('%s/%s.%s', dirname($config_file_orig), $service_name, 'conf.puppet')
     $redis_file_name      = sprintf('%s/%s.%s', dirname($config_file), $service_name, 'conf')
+    $redis_file_name_orig = $enforce_config ? {
+      true    => $redis_file_name,
+      default => sprintf('%s/%s.%s', dirname($config_file_orig), $service_name, 'conf.puppet'),
+    }
   }
 
   if $log_dir != $redis::log_dir {
@@ -708,18 +717,21 @@ define redis::instance (
       subscribe   => File[$redis_file_name_orig],
       refreshonly => true,
     }
+    $_config = Exec["copy ${redis_file_name_orig} to ${redis_file_name}"]
+  } else {
+    $_config = File[$redis_file_name_orig]
+  }
 
-    if $title != 'default' and $manage_service_file {
-      $_service = $redis::service_provider ? {
-        'freebsd' => Service[$service_name],
-        default   => Service["${service_name}.service"],
-      }
+  if $title != 'default' and $manage_service_file {
+    $_service = $redis::service_provider ? {
+      'freebsd' => Service[$service_name],
+      default   => Service["${service_name}.service"],
+    }
 
-      if $notify_service {
-        Exec["copy ${redis_file_name_orig} to ${redis_file_name}"] ~> $_service
-      } else {
-        Exec["copy ${redis_file_name_orig} to ${redis_file_name}"] -> $_service
-      }
+    if $notify_service {
+      $_config ~> $_service
+    } else {
+      $_config -> $_service
     }
   }
 }
