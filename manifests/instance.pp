@@ -71,6 +71,10 @@
 #   Specify the server verbosity level.
 # @param managed_by_cluster_manager
 #   Choose if redis will be managed by a cluster manager such as pacemaker or rgmanager
+# @param manage_selinux_port
+#   Label the port, the TLS port and, with cluster_enabled, the cluster bus
+#   port as `redis_port_t` when SELinux is enabled. Requires the
+#   puppet/selinux module.
 # @param manage_service_file
 #   Determine if the systemd service file should be managed
 #   With `redis::service_provider` set to `freebsd`, this registers the
@@ -419,6 +423,7 @@ define redis::instance (
   Optional[Integer[0]] $service_timeout_stop                     = $redis::service_timeout_stop,
   Optional[Redis::OOMScoreAdjust] $service_oom_score_adjust      = $redis::service_oom_score_adjust,
   Boolean $manage_service_file                                   = true,
+  Boolean $manage_selinux_port                                   = $redis::manage_selinux_port,
   String $log_file                                               = "${redis::provider}-server-${name}.log",
   Stdlib::Absolutepath $pid_file                                 = $redis::service_provider ? {
     'freebsd' => "/var/run/${redis::provider}/${regsubst($service_name, "^${redis::provider}-", '')}.pid",
@@ -691,6 +696,23 @@ define redis::instance (
     )
   } else {
     $_content = epp($conf_template, $_template_params)
+  }
+
+  if $manage_selinux_port {
+    $_cluster_port = $cluster_enabled ? {
+      true    => $port + 10000,
+      default => undef,
+    }
+
+    [$port, $tls_port, $_cluster_port].filter |$p| { $p =~ Stdlib::Port }.unique.each |$selinux_port| {
+      selinux::port { "${service_name}-${selinux_port}":
+        ensure   => present,
+        seltype  => 'redis_port_t',
+        protocol => 'tcp',
+        port     => $selinux_port,
+        before   => File[$redis_file_name_orig],
+      }
+    }
   }
 
   file { $redis_file_name_orig:

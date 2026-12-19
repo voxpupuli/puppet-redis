@@ -235,6 +235,7 @@ The following parameters are available in the `redis` class:
 * [`dnf_module_stream`](#-redis--dnf_module_stream)
 * [`acls`](#-redis--acls)
 * [`manage_service_file`](#-redis--manage_service_file)
+* [`manage_selinux_port`](#-redis--manage_selinux_port)
 
 ##### <a name="-redis--provider"></a>`provider`
 
@@ -1492,6 +1493,16 @@ Determine if the systemd service file should be managed
 
 Default value: `false`
 
+##### <a name="-redis--manage_selinux_port"></a>`manage_selinux_port`
+
+Data type: `Boolean`
+
+Label the port, the TLS port and, with cluster_enabled, the cluster bus
+port as `redis_port_t` when SELinux is enabled. Requires the
+puppet/selinux module.
+
+Default value: `false`
+
 ### <a name="redis--administration"></a>`redis::administration`
 
 As documented in the FAQ and https://redis.io/topics/admin.
@@ -2095,6 +2106,7 @@ The following parameters are available in the `redis::instance` defined type:
 * [`log_file`](#-redis--instance--log_file)
 * [`log_level`](#-redis--instance--log_level)
 * [`managed_by_cluster_manager`](#-redis--instance--managed_by_cluster_manager)
+* [`manage_selinux_port`](#-redis--instance--manage_selinux_port)
 * [`manage_service_file`](#-redis--instance--manage_service_file)
 * [`masterauth`](#-redis--instance--masterauth)
 * [`maxclients`](#-redis--instance--maxclients)
@@ -2438,6 +2450,16 @@ Data type: `Boolean`
 Choose if redis will be managed by a cluster manager such as pacemaker or rgmanager
 
 Default value: `$redis::managed_by_cluster_manager`
+
+##### <a name="-redis--instance--manage_selinux_port"></a>`manage_selinux_port`
+
+Data type: `Boolean`
+
+Label the port, the TLS port and, with cluster_enabled, the cluster bus
+port as `redis_port_t` when SELinux is enabled. Requires the
+puppet/selinux module.
+
+Default value: `$redis::manage_selinux_port`
 
 ##### <a name="-redis--instance--manage_service_file"></a>`manage_service_file`
 
