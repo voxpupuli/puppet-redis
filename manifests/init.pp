@@ -371,6 +371,11 @@
 # @param manage_service_file
 #   Determine if the systemd service file should be managed
 #
+# @param manage_selinux_port
+#   Label the port, the TLS port and, with cluster_enabled, the cluster bus
+#   port as `redis_port_t` when SELinux is enabled. Requires the
+#   puppet/selinux module.
+#
 class redis (
   Enum['redis', 'valkey'] $provider,
   Stdlib::Absolutepath $config_dir,
@@ -419,6 +424,7 @@ class redis (
   Optional[String[1]] $log_dir_group                             = undef,
   Redis::LogLevel $log_level                                     = 'notice',
   Boolean $manage_service_file                                   = false,
+  Boolean $manage_selinux_port                                   = false,
   Boolean $manage_package                                        = true,
   Boolean $manage_repo                                           = false,
   Optional[Variant[String[1], Sensitive[String[1]], Deferred]] $masterauth = undef,

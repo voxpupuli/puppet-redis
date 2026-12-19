@@ -213,6 +213,40 @@ describe 'redis::instance' do
             .with_content(%r{^anotheroption anothervalue})
         end
       end
+
+      context 'with manage_selinux_port', unless: os_facts['os']['family'] == 'FreeBSD' do
+        let(:title) { 'app3' }
+        let(:params) do
+          {
+            port: 7000,
+            tls_port: 7001,
+            cluster_enabled: true,
+            manage_selinux_port: true,
+            manage_service_file: false,
+          }
+        end
+        let(:config_dir) do
+          (facts['os']['family'] == 'RedHat' && facts['os']['release']['major'].to_i == 8) ? '/etc' : "/etc/#{redis}"
+        end
+
+        it { is_expected.to compile.with_all_deps }
+
+        [7000, 7001, 17_000].each do |port|
+          it do
+            is_expected.to contain_selinux__port("#{redis}-server-app3-#{port}")
+              .with_seltype('redis_port_t')
+              .with_protocol('tcp')
+              .with_port(port)
+              .that_comes_before("File[#{config_dir}/#{redis}-server-app3.conf.puppet]")
+          end
+        end
+      end
+
+      context 'without manage_selinux_port' do
+        let(:title) { 'app3' }
+
+        it { is_expected.not_to contain_selinux__port("#{redis}-server-app3-6379") }
+      end
     end
   end
 end
