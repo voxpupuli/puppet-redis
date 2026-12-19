@@ -118,6 +118,9 @@
 #   If you have latency problems turn this to 'true'. Otherwise leave it as
 # @param notify_keyspace_events
 #   Which events to notify Pub/Sub clients about events happening
+# @param enforce_config
+#   Manage the configuration file directly, so Puppet reverts local changes.
+#   Not safe with Sentinel or `CONFIG REWRITE`; see the README.
 # @param notify_service
 #   You may disable service reloads when config files change
 # @param output_buffer_limit_slave
@@ -432,6 +435,7 @@ class redis (
   Boolean $no_appendfsync_on_rewrite                             = false,
   Optional[String[1]] $notify_keyspace_events                    = undef,
   Boolean $notify_service                                        = true,
+  Boolean $enforce_config                                        = false,
   Boolean $managed_by_cluster_manager                            = false,
   String[1] $package_ensure                                      = 'installed',
   Stdlib::Port $port                                             = 6379,

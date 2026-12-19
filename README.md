@@ -64,6 +64,35 @@ class { 'redis':
 }
 ```
 
+### Enforcing the configuration file
+
+By default, the configuration file is copied from a `.puppet` file only when
+the template changes, so Sentinel and `CONFIG REWRITE` can update it at
+runtime. With `enforce_config`, Puppet manages the configuration file directly
+and reverts any local change.
+
+Do not use `enforce_config` on servers monitored by Sentinel. On failover,
+Sentinel rewrites the configuration of the servers, and Puppet would revert
+the new topology and restart the service. The module cannot detect this,
+because Sentinel often runs on other hosts.
+
+To keep runtime changes out of the configuration file, block `CONFIG REWRITE`
+with an ACL, or disable `CONFIG` entirely:
+
+```puppet
+class { 'redis':
+  enforce_config => true,
+  acls           => ['user default on nopass ~* &* +@all -config|rewrite'],
+}
+```
+
+```puppet
+class { 'redis':
+  enforce_config => true,
+  custom_options => { 'rename-command' => 'CONFIG ""' },
+}
+```
+
 ### Multiple instances
 
 
