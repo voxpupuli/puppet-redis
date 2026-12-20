@@ -91,6 +91,20 @@ $listening_ports.each |$port| {
 }
 ```
 
+### Valkey
+
+The module manages either Redis or [Valkey](https://valkey.io/), selected with `redis::provider`.
+Valkey is the default on the RHEL 10 family (RHEL, AlmaLinux, Rocky and CentOS Stream 10),
+which ship only Valkey. All other platforms default to Redis.
+
+With `valkey`, the package, service, configuration, log, and data paths use
+`valkey` in place of `redis` (e.g. `/etc/valkey/valkey.conf`).
+Class, define and parameter names are unchanged.
+
+```yaml
+redis::provider: 'valkey'
+```
+
 ### FreeBSD
 
 On FreeBSD, the module uses the rc(8) script of the `databases/redis` or
