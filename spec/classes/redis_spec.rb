@@ -1702,7 +1702,7 @@ describe 'redis' do
             |Wants=network-online.target
             |
             |[Service]
-            |RuntimeDirectory=#{service_name}
+            |RuntimeDirectory=#{redis}
             |RuntimeDirectoryMode=2755
             |Type=notify
             |ExecStart=/usr/bin/#{redis}-server #{config_file} --supervised systemd --daemonize no
