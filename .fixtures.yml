@@ -6,6 +6,7 @@ fixtures:
     augeasproviders_core: https://github.com/voxpupuli/puppet-augeasproviders_core.git
     augeasproviders_sysctl: https://github.com/voxpupuli/puppet-augeasproviders_sysctl.git
     epel: https://github.com/voxpupuli/puppet-epel.git
+    selinux: https://github.com/voxpupuli/puppet-selinux.git
     stdlib: https://github.com/puppetlabs/puppetlabs-stdlib.git
     systemd: https://github.com/voxpupuli/puppet-systemd.git
     yumrepo_core: https://github.com/puppetlabs/puppetlabs-yumrepo_core

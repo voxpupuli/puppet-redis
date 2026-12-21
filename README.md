@@ -215,6 +215,8 @@ When managing the repo, it needs [puppetlabs/apt](https://forge.puppet.com/puppe
 
 For administration of sysctl it depends on [herculesteam/augeasproviders_sysctl](https://forge.puppet.com/herculesteam/augeasproviders_sysctl).
 
+With `manage_selinux_port`, it needs [puppet/selinux](https://forge.puppet.com/puppet/selinux).
+
 ## `redis::get()` function
 
 This function is used to get data from redis.
