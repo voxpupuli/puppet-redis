@@ -2,11 +2,15 @@
 #   repositories.
 # @api private
 class redis::preinstall {
+  if $redis::redis_apt_repo {
+    warning('redis::redis_apt_repo is deprecated and ignored. redis::manage_repo manages the Redis APT repository.')
+  }
+
   if $redis::manage_repo {
     if $facts['os']['name'] == 'Ubuntu' and $redis::ppa_repo {
       contain 'apt'
       apt::ppa { $redis::ppa_repo: }
-    } elsif $facts['os']['family'] == 'Debian' and $redis::redis_apt_repo {
+    } elsif $facts['os']['family'] == 'Debian' {
       include 'apt'
 
       $_apt_release = $redis::apt_release ? {

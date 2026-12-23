@@ -205,8 +205,8 @@ class { 'redis':
 
 **Warning** note that PPA usage requires [puppetlabs/apt](https://forge.puppet.com/puppetlabs/apt) on Ubuntu distros
 
-On Debian and Ubuntu, the Redis APT repository is written in the deb822
-format. This requires
+On Debian, and on Ubuntu when `ppa_repo` is not set, `manage_repo` configures
+the Redis APT repository. It is written in the deb822 format. This requires
 [puppetlabs/apt](https://forge.puppet.com/puppetlabs/apt) 9.4.0 or later.
 
 ### Redis Sentinel

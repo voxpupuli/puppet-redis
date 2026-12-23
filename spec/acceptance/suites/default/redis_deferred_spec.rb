@@ -14,10 +14,9 @@ describe 'redis with deferred password' do
     let(:manifest) do
       <<-PUPPET
       class { 'redis':
-        manage_repo    => true,
-        redis_apt_repo => true,
-        port           => 10001,
-        requirepass    => Deferred('inline_epp',['<%= $pass %>',{'pass' => 'topsecret'}]),
+        manage_repo => true,
+        port        => 10001,
+        requirepass => Deferred('inline_epp',['<%= $pass %>',{'pass' => 'topsecret'}]),
       }
       PUPPET
     end
