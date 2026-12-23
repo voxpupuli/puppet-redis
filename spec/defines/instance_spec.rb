@@ -3,7 +3,7 @@
 require 'spec_helper'
 
 describe 'redis::instance' do
-  let :pre_condition do
+  def pre_condition
     <<-PUPPET
     class { 'redis':
       default_install => false,
@@ -15,7 +15,7 @@ describe 'redis::instance' do
     context "on #{os}" do
       let(:facts) { os_facts }
 
-      let(:redis) do
+      def redis
         case facts['os']['family']
         when 'RedHat'
           (facts['os']['release']['major'].to_i > 9) ? 'valkey' : 'redis'
@@ -25,8 +25,11 @@ describe 'redis::instance' do
       end
 
       context 'with app2 title' do
-        let(:title) { 'app2' }
-        let(:config_file) do
+        def title
+          'app2'
+        end
+
+        def config_file
           case facts['os']['family']
           when 'RedHat'
             if facts['os']['release']['major'].to_i > 8
@@ -40,7 +43,8 @@ describe 'redis::instance' do
             "/etc/#{redis}/#{redis}-server-app2.conf"
           end
         end
-        let(:workdir) do
+
+        def workdir
           case facts['os']['family']
           when 'FreeBSD'
             '/var/db/redis/redis-server-app2'
@@ -48,7 +52,8 @@ describe 'redis::instance' do
             "/var/lib/#{redis}/#{redis}-server-app2"
           end
         end
-        let(:unixsocket) do
+
+        def unixsocket
           case facts['os']['family']
           when 'FreeBSD'
             '/var/run/redis/server-app2.sock'
@@ -56,7 +61,8 @@ describe 'redis::instance' do
             "/var/run/#{redis}-server-app2/#{redis}.sock"
           end
         end
-        let(:pidfile) do
+
+        def pidfile
           case facts['os']['family']
           when 'FreeBSD'
             '/var/run/redis/server-app2.pid'
@@ -109,13 +115,17 @@ describe 'redis::instance' do
           it { is_expected.not_to contain_systemd__manage_dropin('redis-server-app2-90-limits.conf') }
 
           context 'with service_ensure stopped' do
-            let(:params) { { service_ensure: 'stopped' } }
+            def params
+              { service_ensure: 'stopped' }
+            end
 
             it { is_expected.to contain_service('redis-server-app2').with_ensure('stopped') }
           end
 
           context 'with notify_service false' do
-            let(:params) { { notify_service: false } }
+            def params
+              { notify_service: false }
+            end
 
             it do
               is_expected.to contain_exec("copy #{config_file}.puppet to #{config_file}")
@@ -124,7 +134,9 @@ describe 'redis::instance' do
           end
 
           context 'with enforce_config' do
-            let(:params) { { enforce_config: true } }
+            def params
+              { enforce_config: true }
+            end
 
             it { is_expected.to contain_file(config_file).with_content(%r{^bind 127.0.0.1}).that_notifies('Service[redis-server-app2]') }
             it { is_expected.not_to contain_file("#{config_file}.puppet") }
@@ -132,7 +144,9 @@ describe 'redis::instance' do
           end
 
           context 'with manage_service_file false' do
-            let(:params) { { manage_service_file: false } }
+            def params
+              { manage_service_file: false }
+            end
 
             it { is_expected.to compile.with_all_deps }
             it { is_expected.not_to contain_file('/etc/rc.conf.d/redis/profile_server-app2') }
@@ -140,7 +154,9 @@ describe 'redis::instance' do
           end
 
           context 'with custom service_name' do
-            let(:params) { { service_name: 'redis-cache' } }
+            def params
+              { service_name: 'redis-cache' }
+            end
 
             it do
               is_expected.to contain_file('/usr/local/etc/redis-cache.conf.puppet')
@@ -153,19 +169,23 @@ describe 'redis::instance' do
           end
 
           context 'with service_name without provider prefix' do
-            let(:params) { { service_name: 'cache' } }
+            def params
+              { service_name: 'cache' }
+            end
 
             it { is_expected.to compile.and_raise_error(%r{service_name 'cache' must match 'redis-<profile>'}) }
           end
 
           context 'with service_name containing invalid characters' do
-            let(:params) { { service_name: 'redis-ca che' } }
+            def params
+              { service_name: 'redis-ca che' }
+            end
 
             it { is_expected.to compile.and_raise_error(%r{must match 'redis-<profile>'}) }
           end
 
           context 'with default_install true' do
-            let :pre_condition do
+            def pre_condition
               <<-PUPPET
               class { 'redis':
                 default_install => true,
@@ -177,7 +197,7 @@ describe 'redis::instance' do
           end
 
           context 'with provider valkey' do
-            let :pre_condition do
+            def pre_condition
               <<-PUPPET
               class { 'redis':
                 default_install => false,
@@ -204,7 +224,9 @@ describe 'redis::instance' do
           it { is_expected.to contain_service("#{redis}-server-app2.service").with_ensure(true).with_enable(true) }
 
           context 'with unixsocket outside the default runtime directory' do
-            let(:params) { { unixsocket: "/run/#{redis}/app2.sock" } }
+            def params
+              { unixsocket: "/run/#{redis}/app2.sock" }
+            end
 
             it do
               is_expected.to contain_file("/etc/systemd/system/#{redis}-server-app2.service")
@@ -213,7 +235,9 @@ describe 'redis::instance' do
           end
 
           context 'with enforce_config' do
-            let(:params) { { enforce_config: true } }
+            def params
+              { enforce_config: true }
+            end
 
             it { is_expected.to contain_file(config_file).with_content(%r{^bind 127.0.0.1}).that_notifies("Service[#{redis}-server-app2.service]") }
             it { is_expected.not_to contain_file("#{config_file}.puppet") }
@@ -222,8 +246,11 @@ describe 'redis::instance' do
       end
 
       context 'with custom options' do
-        let(:title) { 'default' }
-        let(:params) do
+        def title
+          'default'
+        end
+
+        def params
           {
             config_file_orig: '/tmp/myorig.conf',
             custom_options: { 'myoption' => 'avalue', 'anotheroption' => 'anothervalue' },
@@ -239,8 +266,11 @@ describe 'redis::instance' do
       end
 
       context 'with manage_selinux_port', unless: os_facts['os']['family'] == 'FreeBSD' do
-        let(:title) { 'app3' }
-        let(:params) do
+        def title
+          'app3'
+        end
+
+        def params
           {
             port: 7000,
             tls_port: 7001,
@@ -249,7 +279,8 @@ describe 'redis::instance' do
             manage_service_file: false,
           }
         end
-        let(:config_dir) do
+
+        def config_dir
           (facts['os']['family'] == 'RedHat' && facts['os']['release']['major'].to_i == 8) ? '/etc' : "/etc/#{redis}"
         end
 
@@ -267,7 +298,9 @@ describe 'redis::instance' do
       end
 
       context 'without manage_selinux_port' do
-        let(:title) { 'app3' }
+        def title
+          'app3'
+        end
 
         it { is_expected.not_to contain_selinux__port("#{redis}-server-app3-6379") }
       end

@@ -6,7 +6,8 @@ describe 'redis::sentinel' do
   on_supported_os.each do |os, os_facts|
     context "on #{os}" do
       let(:facts) { os_facts }
-      let(:redis) do
+
+      def redis
         case facts['os']['family']
         when 'RedHat'
           (facts['os']['release']['major'].to_i > 9) ? 'valkey' : 'redis'
@@ -14,7 +15,8 @@ describe 'redis::sentinel' do
           'redis'
         end
       end
-      let(:config_file_orig) do
+
+      def config_file_orig
         case facts['os']['family']
         when 'Archlinux', 'Debian', 'Suse'
           "/etc/#{redis}/#{redis}-sentinel.conf.puppet"
@@ -29,7 +31,7 @@ describe 'redis::sentinel' do
         end
       end
 
-      let(:pidfile) do
+      def pidfile
         case facts['os']['family']
         when 'Debian'
           case facts['os']['name']
@@ -45,7 +47,7 @@ describe 'redis::sentinel' do
         end
       end
 
-      let(:sentinel_service_name) do
+      def sentinel_service_name
         case facts['os']['family']
         when 'FreeBSD'
           'sentinel'
@@ -54,7 +56,7 @@ describe 'redis::sentinel' do
         end
       end
 
-      let(:redis_package_name) do
+      def redis_package_name
         case facts['os']['family']
         when 'Debian'
           "#{redis}-server"
@@ -63,7 +65,7 @@ describe 'redis::sentinel' do
         end
       end
 
-      let(:sentinel_package_name) do
+      def sentinel_package_name
         case facts['os']['family']
         when 'Debian'
           "#{redis}-sentinel"
@@ -71,7 +73,8 @@ describe 'redis::sentinel' do
           redis
         end
       end
-      let(:sentinel_log_file) do
+
+      def sentinel_log_file
         case facts['os']['family']
         when 'Debian'
           "/var/log/#{redis}/#{redis}-sentinel.log"
@@ -81,7 +84,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'without parameters' do
-        let(:expected_content) do
+        def expected_content
           <<~CONFIG
             port 26379
             dir #{(facts['os']['family'] == 'Debian') ? '/var/lib/redis' : '/tmp'}
@@ -125,7 +128,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with acls' do
-        let(:params) do
+        def params
           {
             acls: ['user readolny on nopass ~* resetchannels -@all +get'],
           }
@@ -145,7 +148,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with sentinel_id' do
-        let(:params) do
+        def params
           {
             sentinel_id: 'aBcDeFgHiJkLmNoPqRsTuVwXyZ0123456789abcd',
           }
@@ -160,7 +163,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with sentinel_id that has the wrong length' do
-        let(:params) do
+        def params
           {
             sentinel_id: 'tooshort',
           }
@@ -170,7 +173,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with custom parameters' do
-        let(:pre_condition) do
+        def pre_condition
           <<-PUPPET
           class { 'redis':
             package_ensure => 'latest',
@@ -178,7 +181,7 @@ describe 'redis::sentinel' do
           PUPPET
         end
 
-        let(:params) do
+        def params
           {
             sentinel_tls_port: 26_380,
             auth_pass: 'password',
@@ -208,7 +211,7 @@ describe 'redis::sentinel' do
           }
         end
 
-        let(:expected_content) do
+        def expected_content
           <<~CONFIG
             bind 192.0.2.10
             port 26379
@@ -255,7 +258,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with Sensitive passwords' do
-        let(:params) do
+        def params
           {
             auth_pass: sensitive('password'),
             requirepass: sensitive('secret'),
@@ -274,7 +277,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with multiple masters' do
-        let(:params) do
+        def params
           {
             auth_pass: 'password',
             quorum: 3,
@@ -295,7 +298,7 @@ describe 'redis::sentinel' do
           }
         end
 
-        let(:expected_content) do
+        def expected_content
           <<~CONFIG
             sentinel monitor cache 10.0.0.1 6379 3
             sentinel down-after-milliseconds cache 30000
@@ -321,7 +324,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with array sentinel bind' do
-        let(:params) do
+        def params
           {
             auth_pass: 'password',
             sentinel_bind: ['192.0.2.10', '192.168.1.1'],
@@ -335,7 +338,7 @@ describe 'redis::sentinel' do
           }
         end
 
-        let(:expected_content) do
+        def expected_content
           <<~CONFIG
             bind 192.0.2.10 192.168.1.1
             port 26379
@@ -364,7 +367,7 @@ describe 'redis::sentinel' do
       end
 
       describe 'with package_ensure different from redis::package_ensure' do
-        let(:pre_condition) do
+        def pre_condition
           <<-PUPPET
           class { 'redis':
             package_ensure => 'installed',
@@ -372,13 +375,13 @@ describe 'redis::sentinel' do
           PUPPET
         end
 
-        let(:params) do
+        def params
           {
             package_ensure: 'latest',
           }
         end
 
-        let(:package_ensure) do
+        def package_ensure
           if facts['os']['family'] == 'Debian'
             'latest'
           else
