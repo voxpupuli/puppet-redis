@@ -2,7 +2,6 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/MultipleMemoizedHelpers
 describe 'redis::sentinel' do
   on_supported_os.each do |os, os_facts|
     context "on #{os}" do
@@ -392,4 +391,3 @@ describe 'redis::sentinel' do
     end
   end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers

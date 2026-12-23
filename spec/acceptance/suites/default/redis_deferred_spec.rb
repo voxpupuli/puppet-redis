@@ -25,10 +25,10 @@ describe 'redis with deferred password' do
 
   describe command("#{redis}-cli -p 10001 -a topsecret ping") do
     its(:exit_status) { is_expected.to eq 0 }
-    its(:stdout) { is_expected.to match %r{PONG} }
+    its(:stdout) { is_expected.to include('PONG') }
   end
 
   describe command("#{redis}-cli -p 10001 -a nonsense ping") do
-    its(:stdout) { is_expected.not_to match %r{PONG} }
+    its(:stdout) { is_expected.not_to include('PONG') }
   end
 end

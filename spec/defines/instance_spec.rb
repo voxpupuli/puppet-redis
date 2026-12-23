@@ -2,7 +2,6 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/MultipleMemoizedHelpers
 describe 'redis::instance' do
   let :pre_condition do
     <<-PUPPET
@@ -275,4 +274,3 @@ describe 'redis::instance' do
     end
   end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers

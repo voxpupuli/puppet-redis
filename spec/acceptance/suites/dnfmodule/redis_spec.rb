@@ -28,7 +28,7 @@ describe 'redis', if: %w[centos redhat].include?(os[:family]) && os[:release].to
 
   context 'redis should respond to ping command' do
     describe command('redis-cli ping') do
-      its(:stdout) { is_expected.to match %r{PONG} }
+      its(:stdout) { is_expected.to include('PONG') }
     end
   end
 

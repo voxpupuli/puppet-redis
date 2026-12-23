@@ -2,9 +2,8 @@
 
 require 'spec_helper'
 
-# rubocop:disable RSpec/MultipleMemoizedHelpers
 describe 'redis' do
-  let(:redis) do
+  def redis
     case facts['os']['family']
     when 'RedHat'
       (facts['os']['release']['major'].to_i > 9) ? 'valkey' : 'redis'
@@ -12,7 +11,8 @@ describe 'redis' do
       'redis'
     end
   end
-  let(:package_name) do
+
+  def package_name
     case facts['os']['family']
     when 'Debian'
       "#{redis}-server"
@@ -20,8 +20,12 @@ describe 'redis' do
       redis
     end
   end
-  let(:service_name) { package_name }
-  let(:config_dir) do
+
+  def service_name
+    package_name
+  end
+
+  def config_dir
     case facts['os']['family']
     when 'FreeBSD'
       "/usr/local/etc/#{redis}"
@@ -29,7 +33,8 @@ describe 'redis' do
       "/etc/#{redis}"
     end
   end
-  let(:config_file) do
+
+  def config_file
     case facts['os']['family']
     when 'Archlinux', 'Debian'
       "/etc/#{redis}/#{redis}.conf"
@@ -43,7 +48,10 @@ describe 'redis' do
       end
     end
   end
-  let(:config_file_orig) { "#{config_file}.puppet" }
+
+  def config_file_orig
+    "#{config_file}.puppet"
+  end
 
   on_supported_os.each do |os, facts|
     context "on #{os}" do
@@ -1988,4 +1996,3 @@ describe 'redis' do
     end
   end
 end
-# rubocop:enable RSpec/MultipleMemoizedHelpers
