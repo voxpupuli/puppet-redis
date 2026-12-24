@@ -101,6 +101,8 @@
 #   Choose if redis will be managed by a cluster manager such as pacemaker or rgmanager
 # @param masterauth
 #   If the master is password protected (using the "requirepass" configuration)
+# @param masteruser
+#   The ACL username to authenticate with the master.
 # @param maxclients
 #   Set the max number of connected clients at the same time.
 # @param maxmemory
@@ -432,6 +434,7 @@ class redis (
   Boolean $manage_package                                        = true,
   Boolean $manage_repo                                           = false,
   Optional[Variant[String[1], Sensitive[String[1]], Deferred]] $masterauth = undef,
+  Optional[String[1]] $masteruser                                = undef,
   Integer[1] $maxclients                                         = 10000,
   $maxmemory                                                     = undef,
   Optional[Redis::MemoryPolicy] $maxmemory_policy                = undef,

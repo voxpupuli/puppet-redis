@@ -39,6 +39,9 @@ sentinel monitor <%= $name %> <%= $master['redis_host'] %> <%= $master['redis_po
 sentinel down-after-milliseconds <%= $name %> <%= $master['down_after'] %>
 sentinel parallel-syncs <%= $name %> <%= $master['parallel_sync'] %>
 sentinel failover-timeout <%= $name %> <%= $master['failover_timeout'] %>
+<% if $master['auth_user'] { -%>
+sentinel auth-user <%= $name %> <%= $master['auth_user'] %>
+<%- } -%>
 <% if $master['auth_pass'] { -%>
 sentinel auth-pass <%= $name %> <%= $master['auth_pass'] %>
 <%- } -%>

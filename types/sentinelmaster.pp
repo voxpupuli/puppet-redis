@@ -10,6 +10,7 @@ type Redis::SentinelMaster = Struct[{
   Optional[parallel_sync]          => Integer[0],
   Optional[failover_timeout]       => Integer[1],
   Optional[auth_pass]              => Variant[String[1], Sensitive[String[1]]],
+  Optional[auth_user]              => String[1],
   Optional[notification_script]    => Stdlib::Absolutepath,
   Optional[client_reconfig_script] => Stdlib::Absolutepath,
 }]
