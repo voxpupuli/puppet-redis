@@ -717,7 +717,7 @@ Default value: `undef`
 
 Data type: `Boolean`
 
-If you want to use the redis apt repository.
+Deprecated and ignored. `manage_repo` manages the Redis APT repository.
 
 Default value: `false`
 

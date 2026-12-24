@@ -568,8 +568,6 @@ describe 'redis' do
         end
 
         describe 'with redis apt repo' do
-          let(:params) { super().merge(redis_apt_repo: true) }
-
           if facts['os']['family'] == 'Debian'
             it { is_expected.to contain_apt__setting('list-redis').with_ensure('absent') }
 

@@ -140,7 +140,7 @@
 # @param ppa_repo
 #   Specify upstream (Ubuntu) PPA entry.
 # @param redis_apt_repo
-#   If you want to use the redis apt repository.
+#   Deprecated and ignored. `manage_repo` manages the Redis APT repository.
 # @param apt_location
 #   Specify the URL of the apt repository.
 # @param apt_repos
