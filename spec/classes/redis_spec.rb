@@ -1711,10 +1711,13 @@ describe 'redis' do
           }
         end
 
-        it { is_expected.to contain_systemd__unit_file("#{service_name}.service") }
+        it { is_expected.to contain_systemd__manage_unit("#{service_name}.service").with_mode('0644') }
 
         it do
           content = <<-END.gsub(%r{^\s+\|}, '')
+            |# Deployed with puppet
+            |#
+            |
             |[Unit]
             |Description=#{redis.capitalize} Advanced key-value store for instance default
             |After=network.target
@@ -1935,6 +1938,17 @@ describe 'redis' do
         end
 
         it { is_expected.to contain_systemd__unit_file("#{service_name}.service").with('content' => %r{^OOMScoreAdjust=-1000$}) }
+      end
+
+      describe 'with manage_service_file and ulimit_managed false', unless: facts['os']['family'] == 'FreeBSD' do
+        let(:params) do
+          {
+            manage_service_file: true,
+            ulimit_managed: false,
+          }
+        end
+
+        it { is_expected.to contain_systemd__unit_file("#{service_name}.service").without_content(%r{LimitNOFILE}) }
       end
 
       describe 'with non default ownership' do
