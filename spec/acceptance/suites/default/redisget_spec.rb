@@ -44,7 +44,7 @@ describe 'redis::get() function' do
 
       # Check output for function return value
       apply_manifest(pp, catch_failures: true) do |r|
-        expect(r.stdout).to match(%r{mykey value: Hello})
+        expect(r.stdout).to include('mykey value: Hello')
       end
     end
 
@@ -57,7 +57,7 @@ describe 'redis::get() function' do
 
       # Check output for function return value
       apply_manifest(pp, catch_failures: true) do |r|
-        expect(r.stdout).to match(%r{mykey value: Hello})
+        expect(r.stdout).to include('mykey value: Hello')
       end
     end
 
@@ -72,7 +72,7 @@ describe 'redis::get() function' do
 
       # Check output for function return value
       apply_manifest(pp, catch_failures: true) do |r|
-        expect(r.stdout).to match(%r{foo_key value was empty string})
+        expect(r.stdout).to include('foo_key value was empty string')
       end
     end
 
@@ -85,7 +85,7 @@ describe 'redis::get() function' do
 
       # Check output for function return value
       apply_manifest(pp, catch_failures: true) do |r|
-        expect(r.stdout).to match(%r{default_value})
+        expect(r.stdout).to include('default_value')
       end
     end
 
@@ -99,7 +99,7 @@ describe 'redis::get() function' do
 
       # Check output for function return value
       apply_manifest(pp, catch_failures: true) do |r|
-        expect(r.stdout).to match(%r{default_value})
+        expect(r.stdout).to include('default_value')
       end
     end
 
