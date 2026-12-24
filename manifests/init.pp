@@ -89,7 +89,8 @@
 #   Adjust mode for directory containing log files.
 # @param log_file
 #   Specify file where to write log entries. Relative paths will be prepended
-#   with log_dir but absolute paths are also accepted.
+#   with log_dir but absolute paths are also accepted. Boolean false means only
+#   log to systemd-journald.
 # @param log_level
 #   Specify the server verbosity level.
 # @param manage_repo
@@ -390,7 +391,7 @@ class redis (
   Boolean $daemonize,
   Stdlib::Absolutepath $log_dir,
   Stdlib::Filemode $log_dir_mode,
-  String $log_file,
+  Variant[Boolean[false], String[1]] $log_file,
   String[1] $package_name,
   Stdlib::Absolutepath $pid_file,
   String[1] $service_group,
