@@ -487,6 +487,16 @@ define redis::instance (
     }
   }
 
+  if $config_dir != $redis::config_dir {
+    ensure_resource('file', $config_dir, {
+      ensure => directory,
+      group  => $redis::config_group,
+      mode   => $redis::config_dir_mode,
+      owner  => $redis::config_owner,
+    })
+    File[$config_dir] -> File[$redis_file_name_orig]
+  }
+
   if $redis::service_provider == 'freebsd' {
     if $title != 'default' {
       # Additional instances and the default instance are mutually exclusive.

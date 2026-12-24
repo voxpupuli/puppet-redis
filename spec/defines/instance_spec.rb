@@ -73,6 +73,16 @@ describe 'redis::instance' do
 
         it { is_expected.to contain_file(workdir) }
 
+        context 'with custom config_dir' do
+          let(:params) { { config_dir: '/srv/redis' } }
+
+          it do
+            is_expected.to contain_file('/srv/redis')
+              .with_ensure('directory')
+              .that_comes_before("File[/srv/redis/#{redis}-server-app2.conf.puppet]")
+          end
+        end
+
         if os_facts['os']['family'] == 'FreeBSD'
           it do
             is_expected.to contain_file('/etc/rc.conf.d/redis/profile_server-app2')
