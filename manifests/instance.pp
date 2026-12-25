@@ -336,6 +336,7 @@ define redis::instance (
   String[1] $output_buffer_limit_pubsub                          = $redis::output_buffer_limit_pubsub,
   String[1] $conf_template                                       = $redis::conf_template,
   Stdlib::Absolutepath $config_file                              = $redis::config_file,
+  Stdlib::Absolutepath $config_dir                               = $redis::config_dir,
   Stdlib::Filemode $config_file_mode                             = $redis::config_file_mode,
   Stdlib::Absolutepath $config_file_orig                         = $redis::config_file_orig,
   String[1] $config_group                                        = $redis::config_group,
@@ -465,10 +466,10 @@ define redis::instance (
       default => $config_file_orig,
     }
   } else {
-    $redis_file_name      = sprintf('%s/%s.%s', dirname($config_file), $service_name, 'conf')
+    $redis_file_name      = sprintf('%s/%s.%s', $config_dir, $service_name, 'conf')
     $redis_file_name_orig = $enforce_config ? {
       true    => $redis_file_name,
-      default => sprintf('%s/%s.%s', dirname($config_file_orig), $service_name, 'conf.puppet'),
+      default => sprintf('%s/%s.%s', $config_dir, $service_name, 'conf.puppet'),
     }
   }
 
@@ -488,6 +489,16 @@ define redis::instance (
       mode   => $workdir_mode,
       owner  => $service_user,
     }
+  }
+
+  if $config_dir != $redis::config_dir {
+    ensure_resource('file', $config_dir, {
+      ensure => directory,
+      group  => $redis::config_group,
+      mode   => $redis::config_dir_mode,
+      owner  => $redis::config_owner,
+    })
+    File[$config_dir] -> File[$redis_file_name_orig]
   }
 
   if $redis::service_provider == 'freebsd' {

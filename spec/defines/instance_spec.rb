@@ -28,16 +28,10 @@ describe 'redis::instance' do
         let(:title) { 'app2' }
         let(:config_file) do
           case facts['os']['family']
-          when 'RedHat'
-            if facts['os']['release']['major'].to_i > 8
-              "/etc/#{redis}/#{redis}-server-app2.conf"
-            else
-              "/etc/#{redis}-server-app2.conf"
-            end
+          when 'Debian', 'Archlinux', 'RedHat', 'Suse'
+            "/etc/#{redis}/#{redis}-server-#{title}.conf"
           when 'FreeBSD'
-            '/usr/local/etc/redis-server-app2.conf'
-          when 'Debian', 'Archlinux'
-            "/etc/#{redis}/#{redis}-server-app2.conf"
+            "/usr/local/etc/redis/redis-server-#{title}.conf"
           end
         end
         let(:workdir) do
@@ -77,6 +71,16 @@ describe 'redis::instance' do
         end
 
         it { is_expected.to contain_file(workdir) }
+
+        context 'with custom config_dir' do
+          let(:params) { { config_dir: '/srv/redis' } }
+
+          it do
+            is_expected.to contain_file('/srv/redis')
+              .with_ensure('directory')
+              .that_comes_before("File[/srv/redis/#{redis}-server-app2.conf.puppet]")
+          end
+        end
 
         if os_facts['os']['family'] == 'FreeBSD'
           it do
@@ -143,7 +147,7 @@ describe 'redis::instance' do
             let(:params) { { service_name: 'redis-cache' } }
 
             it do
-              is_expected.to contain_file('/usr/local/etc/redis-cache.conf.puppet')
+              is_expected.to contain_file('/usr/local/etc/redis/redis-cache.conf.puppet')
                 .with_content(%r{^pidfile /var/run/redis/cache\.pid})
                 .with_content(%r{^unixsocket /var/run/redis/cache\.sock})
             end
@@ -187,7 +191,7 @@ describe 'redis::instance' do
             end
 
             it do
-              is_expected.to contain_file('/usr/local/etc/valkey-server-app2.conf.puppet')
+              is_expected.to contain_file('/usr/local/etc/redis/valkey-server-app2.conf.puppet')
                 .with_content(%r{^pidfile /var/run/valkey/server-app2\.pid})
             end
 
@@ -250,7 +254,7 @@ describe 'redis::instance' do
           }
         end
         let(:config_dir) do
-          (facts['os']['family'] == 'RedHat' && facts['os']['release']['major'].to_i == 8) ? '/etc' : "/etc/#{redis}"
+          "/etc/#{redis}"
         end
 
         it { is_expected.to compile.with_all_deps }
