@@ -4,6 +4,9 @@
 #   The password to use to authenticate with the master and slaves.
 #   A Sensitive value keeps the rendered config file Sensitive.
 #
+# @param auth_user
+#   The ACL username to authenticate with the master and replicas.
+#
 # @param config_file
 #   The location and name of the sentinel config file.
 #
@@ -207,6 +210,7 @@ class redis::sentinel (
   String[1] $service_user,
   Stdlib::Absolutepath $working_dir,
   Optional[Variant[String[1], Sensitive[String[1]]]] $auth_pass = undef,
+  Optional[String[1]] $auth_user = undef,
   Stdlib::Filemode $config_file_mode = '0640',
   String[1] $conf_template = 'redis/redis-sentinel.conf.epp',
   Boolean $protected_mode = true,
@@ -258,6 +262,7 @@ class redis::sentinel (
     'parallel_sync'          => $parallel_sync,
     'failover_timeout'       => $failover_timeout,
     'auth_pass'              => $auth_pass,
+    'auth_user'              => $auth_user,
     'notification_script'    => $notification_script,
     'client_reconfig_script' => $client_reconfig_script,
   }

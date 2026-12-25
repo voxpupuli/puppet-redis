@@ -125,6 +125,7 @@ The following parameters are available in the `redis` class:
 * [`manage_package`](#-redis--manage_package)
 * [`managed_by_cluster_manager`](#-redis--managed_by_cluster_manager)
 * [`masterauth`](#-redis--masterauth)
+* [`masteruser`](#-redis--masteruser)
 * [`maxclients`](#-redis--maxclients)
 * [`maxmemory`](#-redis--maxmemory)
 * [`maxmemory_policy`](#-redis--maxmemory_policy)
@@ -558,6 +559,14 @@ Default value: `false`
 Data type: `Optional[Variant[String[1], Sensitive[String[1]], Deferred]]`
 
 If the master is password protected (using the "requirepass" configuration)
+
+Default value: `undef`
+
+##### <a name="-redis--masteruser"></a>`masteruser`
+
+Data type: `Optional[String[1]]`
+
+The ACL username to authenticate with the master.
 
 Default value: `undef`
 
@@ -1613,6 +1622,7 @@ class {'redis::sentinel':
 The following parameters are available in the `redis::sentinel` class:
 
 * [`auth_pass`](#-redis--sentinel--auth_pass)
+* [`auth_user`](#-redis--sentinel--auth_user)
 * [`config_file`](#-redis--sentinel--config_file)
 * [`config_file_orig`](#-redis--sentinel--config_file_orig)
 * [`config_file_mode`](#-redis--sentinel--config_file_mode)
@@ -1669,6 +1679,14 @@ Data type: `Optional[Variant[String[1], Sensitive[String[1]]]]`
 
 The password to use to authenticate with the master and slaves.
 A Sensitive value keeps the rendered config file Sensitive.
+
+Default value: `undef`
+
+##### <a name="-redis--sentinel--auth_user"></a>`auth_user`
+
+Data type: `Optional[String[1]]`
+
+The ACL username to authenticate with the master and replicas.
 
 Default value: `undef`
 
@@ -2143,6 +2161,7 @@ The following parameters are available in the `redis::instance` defined type:
 * [`manage_selinux_port`](#-redis--instance--manage_selinux_port)
 * [`manage_service_file`](#-redis--instance--manage_service_file)
 * [`masterauth`](#-redis--instance--masterauth)
+* [`masteruser`](#-redis--instance--masteruser)
 * [`maxclients`](#-redis--instance--maxclients)
 * [`maxmemory`](#-redis--instance--maxmemory)
 * [`maxmemory_policy`](#-redis--instance--maxmemory_policy)
@@ -2515,6 +2534,14 @@ Data type: `Optional[Variant[String[1], Sensitive[String[1]], Deferred]]`
 If the master is password protected (using the "requirepass" configuration
 
 Default value: `$redis::masterauth`
+
+##### <a name="-redis--instance--masteruser"></a>`masteruser`
+
+Data type: `Optional[String[1]]`
+
+The ACL username to authenticate with the master.
+
+Default value: `$redis::masteruser`
 
 ##### <a name="-redis--instance--maxclients"></a>`maxclients`
 
@@ -3424,6 +3451,7 @@ Struct[{
   Optional[parallel_sync]          => Integer[0],
   Optional[failover_timeout]       => Integer[1],
   Optional[auth_pass]              => Variant[String[1], Sensitive[String[1]]],
+  Optional[auth_user]              => String[1],
   Optional[notification_script]    => Stdlib::Absolutepath,
   Optional[client_reconfig_script] => Stdlib::Absolutepath,
 }]

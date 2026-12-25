@@ -182,6 +182,7 @@ describe 'redis::sentinel' do
           {
             sentinel_tls_port: 26_380,
             auth_pass: 'password',
+            auth_user: 'username',
             sentinel_bind: '192.0.2.10',
             protected_mode: false,
             master_name: 'cow',
@@ -230,6 +231,7 @@ describe 'redis::sentinel' do
             sentinel down-after-milliseconds cow 6000
             sentinel parallel-syncs cow 1
             sentinel failover-timeout cow 28000
+            sentinel auth-user cow username
             sentinel auth-pass cow password
             sentinel notification-script cow /path/to/bar.sh
             sentinel client-reconfig-script cow /path/to/foo.sh
@@ -287,6 +289,7 @@ describe 'redis::sentinel' do
                 'down_after' => 5000,
                 'parallel_sync' => 2,
                 'failover_timeout' => 60_000,
+                'auth_user' => 'replica',
                 'auth_pass' => sensitive('secret'),
                 'notification_script' => '/path/to/notify.sh',
                 'client_reconfig_script' => '/path/to/reconfig.sh',
@@ -306,6 +309,7 @@ describe 'redis::sentinel' do
             sentinel down-after-milliseconds session 5000
             sentinel parallel-syncs session 2
             sentinel failover-timeout session 60000
+            sentinel auth-user session replica
             sentinel auth-pass session secret
             sentinel notification-script session /path/to/notify.sh
             sentinel client-reconfig-script session /path/to/reconfig.sh
