@@ -1952,6 +1952,29 @@ describe 'redis' do
         it { is_expected.to contain_file(config_file_orig).without_content(%r{rdb-save-incremental-fsync}) }
       end
 
+      {
+        io_threads_do_reads: {},
+        dynamic_hz: {},
+        activedefrag: {},
+        jemalloc_bg_thread: {},
+        cluster_allow_reads_when_down: { cluster_enabled: true },
+        cluster_replica_no_failover: { cluster_enabled: true },
+      }.each do |param, extra|
+        describe "test #{param.to_s.tr('_', '-')} disabled" do
+          let(:directive) { param.to_s.tr('_', '-') }
+          let(:params) { extra.merge(param => false) }
+
+          it { is_expected.to contain_file(config_file_orig).with_content(%r{^#{directive} no$}) }
+        end
+
+        describe "test #{param.to_s.tr('_', '-')} default" do
+          let(:directive) { param.to_s.tr('_', '-') }
+          let(:params) { extra }
+
+          it { is_expected.to contain_file(config_file_orig).without_content(%r{^#{directive} }) }
+        end
+      end
+
       describe 'test systemd service timeouts', unless: facts['os']['family'] == 'FreeBSD' do
         let(:params) do
           {

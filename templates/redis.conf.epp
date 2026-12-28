@@ -1034,7 +1034,7 @@ hz <%= $hz %>
 # used as needed once more clients are connected. In this way an idle
 # instance will use very little CPU time while a busy instance will be
 # more responsive.
-<% if $dynamic_hz { -%>dynamic-hz <%= $dynamic_hz ? {true => 'yes', default => 'no'} %><% } -%>
+<% unless $dynamic_hz == undef { -%>dynamic-hz <%= bool2str($dynamic_hz, 'yes', 'no') %><% } -%>
 
 # When a child rewrites the AOF file, if the following option is enabled
 # the file will be fsync-ed every 32 MB of data generated. This is useful
@@ -1058,8 +1058,8 @@ cluster-node-timeout <%= $cluster_node_timeout %>
 cluster-slave-validity-factor <%= $cluster_slave_validity_factor %>
 cluster-require-full-coverage <%= bool2str($cluster_require_full_coverage, 'yes', 'no') %>
 cluster-migration-barrier <%= $cluster_migration_barrier %>
-<% if $cluster_allow_reads_when_down { -%>cluster-allow-reads-when-down <%= $cluster_allow_reads_when_down ? {true => 'yes', default => 'no'} %><% } %>
-<% if $cluster_replica_no_failover { -%>cluster-replica-no-failover <%= $cluster_replica_no_failover ? {true => 'yes', default => 'no'} %><% } %>
+<% unless $cluster_allow_reads_when_down == undef { -%>cluster-allow-reads-when-down <%= bool2str($cluster_allow_reads_when_down, 'yes', 'no') %><% } %>
+<% unless $cluster_replica_no_failover == undef { -%>cluster-replica-no-failover <%= bool2str($cluster_replica_no_failover, 'yes', 'no') %><% } %>
 <% } -%>
 
 ################################ THREADED I/O #################################
@@ -1108,7 +1108,7 @@ cluster-migration-barrier <%= $cluster_migration_barrier %>
 # sure you also run the benchmark itself in threaded mode, using the
 # --threads option to match the number of Redis threads, otherwise you'll not
 # be able to notice the improvements.
-<% if $io_threads_do_reads { -%>io-threads-do-reads <%= $io_threads_do_reads ? {true => 'yes', default => 'no'} %><% } -%>
+<% unless $io_threads_do_reads == undef { -%>io-threads-do-reads <%= bool2str($io_threads_do_reads, 'yes', 'no') %><% } -%>
 
 ########################### ACTIVE DEFRAGMENTATION #######################
 #
@@ -1152,7 +1152,7 @@ cluster-migration-barrier <%= $cluster_migration_barrier %>
 
 # Enabled active defragmentation
 # activedefrag no
-<% if $activedefrag { -%>activedefrag <%= $activedefrag ? {true => 'yes', default => 'no'} %><% } -%>
+<% unless $activedefrag == undef { -%>activedefrag <%= bool2str($activedefrag, 'yes', 'no') %><% } -%>
 
 # Minimum amount of fragmentation waste to start active defrag
 # active-defrag-ignore-bytes 100mb
@@ -1194,7 +1194,7 @@ active-defrag-max-scan-fields <%= $active_defrag_max_scan_fields %>
 <% } %>
 
 # Jemalloc background thread for purging will be enabled by default
-<% if $jemalloc_bg_thread { -%>jemalloc-bg-thread <%= $jemalloc_bg_thread ? {true => 'yes', default => 'no'} %><% } -%>
+<% unless $jemalloc_bg_thread == undef { -%>jemalloc-bg-thread <%= bool2str($jemalloc_bg_thread, 'yes', 'no') %><% } -%>
 <% $custom_options.each |String $k, String $v| { -%>
 <%= $k %> <%= $v %>
 <% } -%>
