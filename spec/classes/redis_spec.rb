@@ -1216,7 +1216,7 @@ describe 'redis' do
         %w[app1 app2].each do |instance|
           it { is_expected.to contain_file("/etc/rc.conf.d/#{redis}/profile_server-#{instance}").with_content("#{redis}_profiles=\"${#{redis}_profiles} server-#{instance}\"\n") }
           it { is_expected.to contain_service("#{redis}-server-#{instance}").with_start("/usr/sbin/service #{redis} onestart server-#{instance}") }
-          it { is_expected.to contain_file("/usr/local/etc/#{redis}-server-#{instance}.conf.puppet").with_content(%r{^pidfile /var/run/#{redis}/server-#{instance}\.pid$}) }
+          it { is_expected.to contain_file("/usr/local/etc/#{redis}/#{redis}-server-#{instance}.conf.puppet").with_content(%r{^pidfile /var/run/#{redis}/server-#{instance}\.pid$}) }
         end
       end
 
